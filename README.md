@@ -2,8 +2,8 @@
 
 An original interactive portfolio project by **Bhuvan M**, showcasing two fictional Indian voice agents.
 
-- **Nandini** — captures workspace sales enquiries, team size, preferred location, move-in timeline and budget.
-- **Arjun** — captures fitness studio appointment requests, service, date, time and preferred contact method.
+- **Arjun** — the default agent, capturing fitness studio appointment requests, service, date, time and preferred contact method.
+- **Nandini** — handles event catering enquiries and captures the location, guest count, event date and catering budget.
 
 Features: push-to-talk browser speech recognition, spoken agent replies, typed fallback, sample conversations, live transcript, validated CRM-style extraction, correction, opt-out and human hand-off dispositions, JSON export and responsive layout. No actual calls, bookings or CRM writes are performed.
 
@@ -18,6 +18,8 @@ python -m http.server 8000
 ```
 
 Open http://localhost:8000 and use Chrome or another speech-recognition-capable browser. Microphone access requires localhost or HTTPS and browser permission. Unsupported browsers can use typed replies. Agent voice availability and Indian accent depend on installed browser/system voices. Speech recognition may use your browser provider's external service.
+
+Open Voice settings to choose and preview an agent voice, change the default 1.10× speaking pace, or mute playback. Automatic selection looks for a female English voice for Nandini and a male English voice for Arjun, preferring Indian English. If automatic selection finds no match, you can preview and select a voice with unlisted gender or install a suitable device voice.
 
 ## Optional Gemini mode
 

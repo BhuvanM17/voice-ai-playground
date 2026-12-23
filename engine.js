@@ -1,19 +1,43 @@
 export const agents = {
- sales:{name:"Nandini",scenario:"Fictional workspace sales enquiry",greeting:"Hi, this is Nandini from Nova Workspaces. I’m following up on your workspace enquiry. May I know your name?",
- fields:[["name","Customer name","May I know your name?"],["location","Preferred location","Which area or city are you looking for?"],["team","Team size","How many people will need seats?"],["timeline","Move-in timeline","When are you planning to move in?"],["budget","Monthly budget","What monthly budget are you considering in rupees?"]],
- examples:["My name is Rohan", "Whitefield, Bengaluru", "We need 15 seats", "Next month", "₹75,000 per month"],
- sample:["My name is Rohan","Whitefield, Bengaluru","We need 15 seats","Next month","₹75,000 per month"],success:"Qualified lead",close:"Thanks! I've captured your requirements. A workspace specialist can follow up with the options. Have a great day."},
- reception:{name:"Arjun",scenario:"Fictional fitness studio reception",greeting:"Hello! I'm Arjun, the virtual receptionist at Aarambh Studio. I'd be happy to help with your appointment. May I know your name?",
- fields:[["name","Customer name","May I know your name?"],["service","Service","Which service would you like: a studio tour, trial class, or consultation?"],["date","Preferred date","Which day or date works for you?"],["time","Preferred time","What time would you prefer?"],["contact","Contact preference","Would you prefer a phone call or email confirmation?"]],
- examples:["I'm Ananya","A trial yoga class","This Saturday","10 AM","Email confirmation"],
- sample:["I'm Ananya","A trial yoga class","This Saturday","10 AM","Email confirmation"],success:"Appointment requested",close:"Thank you! I've noted your appointment request. A team member can confirm the availability. Have a lovely day."}
+ sales:{
+  name:"Nandini",
+  scenario:"Fictional event catering enquiry",
+  greeting:"Hi, this is Nandini from Tamarind Catering. I can help you plan food for your event. Who am I speaking with?",
+  fields:[
+   ["name","Customer name","Who am I speaking with?","What name should I use?"],
+   ["location","Event location","Where are you holding the event?","Which neighbourhood or city is the event in?"],
+   ["team","Guest count","How many guests are you expecting?","About how many people are coming? An estimate is fine."],
+   ["timeline","Event date","When is the event?","Do you have a date in mind, even if it's tentative?"],
+   ["budget","Catering budget","What budget should I work with for the catering?","Could you give me an approximate catering budget in rupees?"]
+  ],
+  examples:["My name is Rohan","Whitefield, Bengaluru","About 40 guests","Next Saturday","₹30,000 total"],
+  sample:["My name is Rohan","Whitefield, Bengaluru","About 40 guests","Next Saturday","₹30,000 total"],
+  success:"Qualified lead",
+  close:({name})=>`That gives me a good starting point, ${name}. The catering team can follow up with menu options for your event.`
+ },
+ reception:{
+  name:"Arjun",
+  scenario:"Fictional fitness studio reception",
+  greeting:"Hi, you've reached Aarambh Studio. I'm Arjun, and I can help with your appointment. What's your name?",
+  fields:[
+   ["name","Customer name","What's your name?","What name should I put on the request?"],
+   ["service","Service","What would you like to book? We offer studio tours, trial classes, and consultations.","Would you like a studio tour, a trial class, or a consultation?"],
+   ["date","Preferred date","What day works for you?","Could you give me a day or date, like this Saturday?"],
+   ["time","Preferred time","And what time suits you?","Do you have a time in mind, like 10 AM, or would morning or afternoon work better?"],
+   ["contact","Contact preference","Should the studio team follow up by email or phone?","Would you prefer an email or a phone call?"]
+  ],
+  examples:["I'm Ananya","A trial yoga class","This Saturday","10 AM","Email confirmation"],
+  sample:["I'm Ananya","A trial yoga class","This Saturday","10 AM","Email confirmation"],
+  success:"Appointment requested",
+  close:({name,contact})=>`I've noted your appointment request, ${name}. The studio team can confirm availability by ${contact==="Email"?"email":"phone"}.`
+ }
 };
 export function newSession(agent){return {agent,fields:{},messages:[],status:"Ready",active:false}}
 export function missing(s){return agents[s.agent].fields.find(([key])=>!s.fields[key])}
 export function startSession(s){return {...s,active:true,status:"In progress",messages:[{role:"agent",text:agents[s.agent].greeting}]}}
 export function extract(key, value){
  const t=value.trim().replace(/[.!?]+$/,""); if(!t || t.length>180 || /^(yes|no|okay|ok|sure|hi|hello|thanks|thank you|maybe|not sure|i don't know)$/i.test(t))return null;
- if(key==="name"){const n=t.replace(/^(my name is|i am|i'm|this is|call me)\s+/i,"").trim();return /^[\p{L}][\p{L} .'-]{0,49}$/u.test(n)?n:null}
+ if(key==="name"){const n=t.replace(/^(my name is|i am|i['’]m|this is|it['’]s|call me)\s+/i,"").trim();return /^[\p{L}][\p{L} .'’-]{0,49}$/u.test(n)?n:null}
  if(key==="team"){const n=t.match(/\b(\d{1,5})\b/);return n&&Number(n[1])>0?String(Number(n[1])):null}
  if(key==="budget"){const n=t.match(/(?:₹|rs\.?|inr)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|lakh|lac|thousand)?/i);return n?n[0].trim():null}
  if(key==="time")return /\b(?:morning|afternoon|evening|noon|midday|\d{1,2}(?::\d{2})?\s*(?:am|pm)|\d{1,2}:\d{2})\b/i.test(t)?t:null;
@@ -31,16 +55,35 @@ export function turn(s, input, ai=null) {
  else if(/\b(human|real person|representative|call me back|callback|call later)\b/i.test(text)){status="Human follow-up";response="Of course. I've marked your request for a team member to follow up. Thank you.";active=false}
  else {
  const next=missing(s);
- const correction=text.match(/(?:change|update|correct)\s+(?:my\s+)?(name|location|team size|team|budget|timeline|service|date|time|contact preference|contact)\s+(?:to|is)\s+(.+)/i);
- if(correction){const key=({"team size":"team","contact preference":"contact"})[correction[1].toLowerCase()]||correction[1].toLowerCase();const val=agent.fields.some(([k])=>k===key)?extract(key,correction[2]):null;if(val)fields[key]=val;response=val?"I've updated that.":"I couldn't validate that update."}
+ const correction=text.match(/(?:change|update|correct)\s+(?:(?:my|the)\s+)?(name|event location|location|guest count|team size|team|catering budget|budget|event date|timeline|service|date|time|contact preference|contact)\s+(?:to|is)\s+(.+)/i);
+ let captured=false;
+ if(correction){
+  const label=correction[1].toLowerCase();
+  const key=({"event location":"location","guest count":"team","team size":"team","catering budget":"budget","event date":"timeline","contact preference":"contact"})[label]||label;
+  const value=agent.fields.some(([field])=>field===key)?extract(key,correction[2]):null;
+  if(value){
+   fields[key]=value;
+   response=key==="name"?`I'll call you ${value}.`:"I've updated that.";
+  }else{
+   response="I didn't catch the new detail. You can try the update again.";
+  }
+ }
  else if(/\b(price|pricing|cost|how much|available|availability|address)\b/i.test(text)&&(/\?/.test(text)||/^(what|how|where|is|are|do|can)\b/i.test(normalized))){response="Our team will confirm the exact details and availability."}
  else {
-  let captured=false;
   if(ai && typeof ai==="object")for(const [key] of agent.fields){if(typeof ai[key]==="string"&&(!fields[key]||key===next?.[0])){const val=extract(key,ai[key]);if(val){fields[key]=val;captured=true}}}
   if(next&&!fields[next[0]]){const val=extract(next[0],text);if(val){fields[next[0]]=val;captured=true}}
-  response=captured?"Thanks for sharing that.":"Could you clarify that for me?";
+  if(!s.fields.name&&fields.name)response=`Nice to meet you, ${fields.name}.`;
  }
- const pending=missing({...s,fields}); if(!pending){status=agent.success;response=agent.close;active=false}else response+=" "+pending[2];
+ const pending=missing({...s,fields});
+ if(!pending){
+  status=agent.success;
+  response=agent.close(fields);
+  active=false;
+ }else if(response){
+  response+=` ${pending[2]}`;
+ }else{
+  response=captured?pending[2]:pending[3];
+ }
  }
  return {...s,fields,status,active,messages:[...s.messages,{role:"user",text},{role:"agent",text:response}]}
 }

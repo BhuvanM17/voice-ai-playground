@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {chooseVoice,voiceGender,selectableVoices,speechRate,DEFAULT_RATE} from "../voice.js";
+const voices=[{name:"Microsoft Swara",lang:"en-IN",voiceURI:"swara"},{name:"Microsoft David",lang:"en-US",voiceURI:"david"},{name:"Microsoft Prabhat",lang:"en-IN",voiceURI:"prabhat"},{name:"Google English India",lang:"en-IN",voiceURI:"en-in"},{name:"French male",lang:"fr-FR",voiceURI:"french"}];
+test("Arjun picks male Indian voice and Nandini picks female Indian voice",()=>{assert.equal(chooseVoice(voices,"reception").name,"Microsoft Prabhat");assert.equal(chooseVoice(voices,"sales").name,"Microsoft Swara")});
+test("Arjun uses an identified English male rather than Indian female",()=>{assert.equal(chooseVoice(voices.slice(0,2),"reception").name,"Microsoft David")});
+test("No silent unknown or opposite-gender fallback",()=>{assert.equal(chooseVoice([voices[0],voices[3]],"reception"),null);assert.equal(chooseVoice(voices,"reception","swara").name,"Microsoft Prabhat");assert.equal(chooseVoice([voices[3]],"sales"),null)});
+test("Unlisted gender can be deliberately selected with preview",()=>{assert.equal(chooseVoice(voices,"reception","en-in"),voices[3]);assert.equal(voiceGender(voices[3]),"unknown");assert(!selectableVoices(voices,"reception").includes(voices[0]));});
+test("Female is not matched by male substring",()=>{assert.equal(voiceGender({name:"English female",lang:"en-US"}),"female")});
+test("Natural speed is the default with bounded controls",()=>{assert.equal(DEFAULT_RATE,1.1);assert.equal(speechRate("1"),1);assert.equal(speechRate("1.2"),1.2);assert.equal(speechRate("9"),1.1);assert.equal(speechRate("bad"),1.1)});
