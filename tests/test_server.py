@@ -13,7 +13,7 @@ class ServerTests(unittest.TestCase):
     def test_field_allowlist(self):
         self.assertEqual(clean_fields("sales", {"name":" Ravi ", "secret":"bad","team":14}), {"name":"Ravi"})
     def test_page_and_assets(self):
-        for path in ["/","/app.js","/engine.js","/styles.css"]:
+        for path in ["/","/app.js","/engine.js","/styles.css","/voice.js"]:
             self.assertEqual(self.client.get(path).status_code,200)
     def test_invalid_request(self):
         self.assertEqual(self.client.post("/api/extract", json={"agent":"other","message":"test"}).status_code,422)

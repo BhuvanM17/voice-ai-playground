@@ -71,5 +71,5 @@ async def home():
     return FileResponse(ROOT / "index.html")
 
 @app.get("/{asset}")
-async def asset(asset: Literal["index.html", "styles.css", "app.js", "engine.js"]):
+async def asset(asset: Literal["index.html", "styles.css", "app.js", "engine.js", "voice.js"]):
     return FileResponse(ROOT / asset)

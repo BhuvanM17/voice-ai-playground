@@ -17,7 +17,7 @@ cd voice-ai-playground
 python -m http.server 8000
 ```
 
-Open http://localhost:8000 and use Chrome or another speech-recognition-capable browser. Microphone access requires localhost or HTTPS and browser permission. Unsupported browsers can use typed replies. Agent voice availability and Indian accent depend on installed browser/system voices. Speech recognition may use your browser provider's external service.
+Open http://localhost:8000 and use Chrome or another speech-recognition-capable browser. Microphone access requires localhost or HTTPS and browser permission. Unsupported browsers can use typed replies. Agent voice availability and Indian accent depend on installed browser/system voices. Nandini automatically chooses a recognized female English voice and Arjun a recognized male English voice, preferring Indian English. Use Voice settings to pick another suitable voice, preview the sound, and change the default 1.10× speaking pace. Browsers do not expose standardized gender metadata; if a matching voice is unavailable, select a voice whose gender is not listed and preview it, or install a suitable device voice. The demo does not silently use a known opposite-gender voice. Speech recognition may use your browser provider's external service.
 
 ## Optional Gemini mode
 
