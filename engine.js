@@ -18,7 +18,7 @@ export const agents = {
  reception:{
   name:"Arjun",
   scenario:"Fictional fitness studio reception",
-  greeting:"Hi, you've reached Aarambh Studio. I'm Arjun, and I can help with your appointment. What's your name?",
+  greeting:"Hi, you've reached Bhuvan Studio. I'm Arjun, and I can help with your appointment. What's your name?",
   fields:[
    ["name","Customer name","What's your name?","What name should I put on the request?"],
    ["service","Service","What would you like to book? We offer studio tours, trial classes, and consultations.","Would you like a studio tour, a trial class, or a consultation?"],

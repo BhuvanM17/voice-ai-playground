@@ -1,4 +1,4 @@
-# VoiceLab — Voice AI Playground
+# Bhuvan Studio — Voice AI Playground
 
 An original interactive portfolio project by **Bhuvan M**, showcasing two fictional Indian voice agents.
 
