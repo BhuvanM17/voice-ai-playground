@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10131c">
+<title>Voice AI Playground · Bhuvan M</title><meta name="description" content="Interactive voice agents for sales qualification and appointment booking.">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><span class="brandmark">◉</span> voice<span>lab</span></a><div class="topright"><span class="engine-pill"><i></i><span id="engine">Browser demo</span></span><a href="https://github.com/BhuvanM17/voice-ai-playground" target="_blank" rel="noopener">Source code ↗</a></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">BHUVAN M / AI ENGINEERING PORTFOLIO</p><h1>Talk to an agent.<br><em>See the intelligence.</em></h1><p>Real conversations, structured customer data and transparent agent workflows. Try a voice or text conversation with either agent.</p></div><div class="mini"><span>2</span> interactive agents<br><span>0</span> phone calls required</div></section>
+<section class="agents" aria-label="Choose agent">
+<button class="agent selected" data-agent="sales" aria-pressed="true"><div class="avatar a1">N</div><div><strong>Nandini</strong><small>Sales qualification</small><span>Workspace enquiry · outbound</span></div><b>✓</b></button>
+<button class="agent" data-agent="reception" aria-pressed="false"><div class="avatar a2">A</div><div><strong>Arjun</strong><small>Appointment assistant</small><span>Studio reception · inbound</span></div><b>✓</b></button>
+</section>
+<section class="workspace">
+<div class="panel call">
+<div class="panelhead"><div><span class="smallcap">CALL CONSOLE</span><h2 id="callTitle">Nandini</h2></div><div class="callstatus"><i id="statusDot"></i><span id="status">Ready</span> <span class="timer" id="timer">00:00</span></div></div>
+<div class="visual"><div class="orb" id="orb"><div class="ring"></div><div class="wave" id="wave" aria-hidden="true"></div><div class="orbcore">◉</div></div><p id="voiceState">Ready to start a conversation</p><p class="muted" id="scenario">Fictional workspace sales enquiry</p></div>
+<div class="controls"><button id="start" class="primary">Start call</button><button id="mic" disabled>🎙 Talk</button><button id="end" class="end" disabled>End call</button></div>
+<div class="options"><label><input type="checkbox" id="voice" checked> Agent voice</label><button id="script" class="linkbtn">▶ Run sample call</button></div>
+<div class="transcriptHead"><h3>Live transcript</h3><button id="reset" class="linkbtn">Reset</button></div><div id="transcript" role="log" aria-live="polite"><p class="empty">Start a call to see the conversation here.</p></div>
+<form id="messageForm"><input id="message" placeholder="Type a reply…" aria-label="Your reply" maxlength="500" disabled><button class="primary" id="send" disabled>Send</button></form><p class="hint" id="hint">Use sample details only. Microphone support depends on your browser.</p>
+</div>
+<aside>
+<div class="panel capture"><div class="panelhead"><div><span class="smallcap">STRUCTURED OUTPUT</span><h2>CRM capture</h2></div><span id="progress" class="pill">0 / 5</span></div><div class="progress"><div id="bar"></div></div><div id="fields"></div><div class="outcome"><span class="smallcap">DISPOSITION</span><strong id="disposition">Not started</strong><p id="summary">Call insights appear as the conversation progresses.</p></div><button id="export" disabled class="full">Download JSON</button><p class="hint">Local preview only — no CRM records are sent.</p></div>
+<div class="panel examples"><h3>Try a reply</h3><div id="examples"></div></div>
+</aside>
+</section>
+<section class="architecture"><div class="section-title"><div><p class="eyebrow">UNDER THE HOOD</p><h2>From speech to structured action</h2></div><p>Browser mode runs locally. A configurable FastAPI service enables Gemini-powered extraction.</p></div><div class="pipeline"><div><span>01</span><strong>Speech / text</strong><small>Browser recognition</small></div><div><span>02</span><strong>Agent engine</strong><small>State & validation</small></div><div><span>03</span><strong>Structured data</strong><small>Field extraction</small></div><div><span>04</span><strong>Voice & CRM</strong><small>Speech + JSON</small></div></div></section>
+</main><footer><span>VoiceLab · Built by Bhuvan M</span><span>Portfolio demonstration · Fictional business data</span></footer>
+<script type="module" src="./app.js"></script>
+</body></html>
