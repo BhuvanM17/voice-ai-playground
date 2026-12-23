@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 ROOT = Path(__file__).resolve().parent
-app = FastAPI(title="VoiceLab", version="1.0.0")
+app = FastAPI(title="Bhuvan Studio", version="1.0.0")
 FIELDS = {
     "sales": ["name", "location", "team", "timeline", "budget"],
     "reception": ["name", "service", "date", "time", "contact"],
