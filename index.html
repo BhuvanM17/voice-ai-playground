@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00798c">
+  <meta name="description" content="Interactive voice agents for fitness studio bookings and event catering enquiries.">
+  <title>VoiceLab · Voice AI Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-agent-theme="reception">
+  <header class="top">
+    <a class="brand" href="./">VoiceLab</a>
+    <nav class="agents" aria-label="Choose agent">
+      <button class="agent selected" data-agent="reception" aria-pressed="true"><strong>Arjun</strong><small>Bookings</small></button>
+      <button class="agent" data-agent="sales" aria-pressed="false"><strong>Nandini</strong><small>Catering</small></button>
+    </nav>
+    <div class="tools">
+      <span id="engine">Browser demo</span>
+      <details class="settings">
+        <summary aria-label="Voice settings">⚙</summary>
+        <div class="menu">
+          <label for="voiceChoice" class="field-label">Agent voice</label>
+          <select id="voiceChoice" aria-describedby="voiceInfo"><option value="">Auto-select</option></select>
+          <p class="hint" id="voiceInfo" role="status">Checking available device voices…</p>
+          <button class="preview" id="preview">▷ Listen to voice</button>
+          <label for="speed" class="field-label">Speaking pace</label>
+          <select id="speed">
+            <option value="0.9">0.90× · Slower</option>
+            <option value="1">1.00× · Standard</option>
+            <option value="1.1" selected>1.10× · Natural</option>
+            <option value="1.2">1.20× · Faster</option>
+          </select>
+          <label class="check"><input type="checkbox" id="voice" checked> Play agent audio</label>
+        </div>
+      </details>
+      <a href="https://github.com/BhuvanM17/voice-ai-playground/tree/bhuvan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="stage" aria-label="Call console">
+      <div class="who">
+        <h1 id="callTitle">Arjun</h1>
+        <p id="scenario">Fictional fitness studio reception</p>
+        <div class="meta">
+          <i id="statusDot" aria-hidden="true"></i>
+          <span id="status">Ready</span>
+          <span id="timer">00:00</span>
+          <button id="reset" class="quiet">Reset</button>
+        </div>
+      </div>
+      <p id="line">Start a call and I’ll ask the questions.</p>
+      <div id="orb" aria-hidden="true"></div>
+      <strong id="voiceState" role="status">Ready to start a conversation</strong>
+      <div id="transcript" role="log" aria-label="Live transcript"></div>
+      <div id="examples" role="group" aria-label="Suggested replies"></div>
+      <div class="controls">
+        <button id="start" class="solid">Start call</button>
+        <button id="mic" class="solid" disabled>● Tap to talk</button>
+        <button id="end" disabled>End call</button>
+        <button id="script" class="quiet">Run sample call</button>
+      </div>
+      <form id="messageForm">
+        <input id="message" placeholder="Or type your reply" aria-label="Your reply" maxlength="500" disabled>
+        <button id="send" disabled>Send</button>
+      </form>
+      <p id="hint" role="status">Use fictional details only. No real calls or bookings are made.</p>
+    </main>
+
+    <aside class="slip" aria-labelledby="slipTitle">
+      <div class="sliphead">
+        <h2 id="slipTitle">Call slip</h2>
+        <span id="progress">0 / 5</span>
+        <button id="slipToggle" type="button" aria-label="Call slip details" aria-controls="slipDetails" aria-expanded="false"></button>
+      </div>
+      <div class="track" aria-hidden="true"><div id="bar"></div></div>
+      <div id="slipDetails">
+        <div id="fields"></div>
+        <p class="outcome">Outcome: <strong id="disposition">Not started</strong></p>
+        <button id="export" disabled>Download JSON</button>
+        <footer>Portfolio demo by Bhuvan M</footer>
+      </div>
+    </aside>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
