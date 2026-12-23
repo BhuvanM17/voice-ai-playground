@@ -1,54 +1,91 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f6fa">
-<title>VoiceLab · Voice AI Playground</title><meta name="description" content="Interactive voice agents for sales qualification and appointment booking.">
-<link rel="stylesheet" href="./styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00798c">
+  <meta name="description" content="Interactive voice agents for fitness studio bookings and event catering enquiries.">
+  <title>VoiceLab · Voice AI Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
 </head>
-<body>
-<header class="top">
-  <a class="brand" href="./"><span class="brandmark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> VoiceLab</a>
-  <span class="header-divider"></span><span class="workspace-name">Agent playground</span>
-  <div class="topright"><span class="engine-pill"><i></i><span id="engine">Browser demo</span></span><a class="source" href="https://github.com/BhuvanM17/voice-ai-playground/tree/bhuvan" target="_blank" rel="noopener">GitHub ↗</a></div>
-</header>
-<div class="layout">
-<aside class="sidebar">
-  <div class="sidebar-heading"><h2>Agents</h2><span class="count">2</span></div>
-  <nav class="agents" aria-label="Choose agent">
-    <button class="agent selected" data-agent="sales" aria-pressed="true"><span class="avatar a1">N</span><span class="agent-copy"><strong>Nandini</strong><small>Sales qualification</small></span><span class="selection" aria-hidden="true"></span></button>
-    <button class="agent" data-agent="reception" aria-pressed="false"><span class="avatar a2">A</span><span class="agent-copy"><strong>Arjun</strong><small>Appointment booking</small></span><span class="selection" aria-hidden="true"></span></button>
-  </nav>
-  <section class="side-section"><h3>Voice settings</h3>
-    <label for="voiceChoice" class="field-label">Agent voice</label><select id="voiceChoice" aria-describedby="voiceInfo"><option value="">Auto-select</option></select>
-    <p class="hint" id="voiceInfo">Checking available device voices…</p>
-    <button class="preview" id="preview">▷ Listen to voice</button>
-    <label for="speed" class="field-label">Speaking pace</label>
-    <select id="speed"><option value="0.9">0.90× · Slower</option><option value="1">1.00× · Standard</option><option value="1.1" selected>1.10× · Natural</option><option value="1.2">1.20× · Faster</option></select>
-    <label class="check"><input type="checkbox" id="voice" checked> Play agent audio</label>
-  </section>
-  <div class="sidebar-footer"><span class="profile">BM</span><div><strong>Bhuvan M</strong><small>AI engineering portfolio</small></div></div>
-</aside>
-<main>
-  <header class="page-heading"><div><h1>Agent playground</h1><p>Test voice conversations and inspect the data captured in real time.</p></div><button id="reset" class="secondary">Reset session</button></header>
-  <div class="workspace">
-    <section class="panel call" aria-label="Call console">
-      <div class="panelhead"><div class="agent-heading"><span id="agentAvatar" class="avatar a1">N</span><div><h2 id="callTitle">Nandini</h2><p id="scenario">Fictional workspace sales enquiry</p></div></div><div class="callstatus"><i id="statusDot"></i><span id="status">Ready</span><span class="timer" id="timer">00:00</span></div></div>
-      <div class="call-banner">
-        <div class="call-state"><div class="orb" id="orb" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div><strong id="voiceState">Ready to start a conversation</strong><small>Voice or text input</small></div></div>
-        <div class="controls"><button id="start" class="primary">Start call</button><button id="mic" disabled>Talk</button><button id="end" class="end" disabled>End</button></div>
+<body data-agent-theme="reception">
+  <header class="top">
+    <a class="brand" href="./">VoiceLab</a>
+    <nav class="agents" aria-label="Choose agent">
+      <button class="agent selected" data-agent="reception" aria-pressed="true"><strong>Arjun</strong><small>Bookings</small></button>
+      <button class="agent" data-agent="sales" aria-pressed="false"><strong>Nandini</strong><small>Catering</small></button>
+    </nav>
+    <div class="tools">
+      <span id="engine">Browser demo</span>
+      <details class="settings">
+        <summary aria-label="Voice settings">⚙</summary>
+        <div class="menu">
+          <label for="voiceChoice" class="field-label">Agent voice</label>
+          <select id="voiceChoice" aria-describedby="voiceInfo"><option value="">Auto-select</option></select>
+          <p class="hint" id="voiceInfo" role="status">Checking available device voices…</p>
+          <button class="preview" id="preview">▷ Listen to voice</button>
+          <label for="speed" class="field-label">Speaking pace</label>
+          <select id="speed">
+            <option value="0.9">0.90× · Slower</option>
+            <option value="1">1.00× · Standard</option>
+            <option value="1.1" selected>1.10× · Natural</option>
+            <option value="1.2">1.20× · Faster</option>
+          </select>
+          <label class="check"><input type="checkbox" id="voice" checked> Play agent audio</label>
+        </div>
+      </details>
+      <a href="https://github.com/BhuvanM17/voice-ai-playground/tree/bhuvan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <main class="stage" aria-label="Call console">
+      <div class="who">
+        <h1 id="callTitle">Arjun</h1>
+        <p id="scenario">Fictional fitness studio reception</p>
+        <div class="meta">
+          <i id="statusDot" aria-hidden="true"></i>
+          <span id="status">Ready</span>
+          <span id="timer">00:00</span>
+          <button id="reset" class="quiet">Reset</button>
+        </div>
       </div>
-      <div class="transcriptHead"><h3>Transcript</h3><button id="script" class="linkbtn">▷ Run sample call</button></div>
-      <div id="transcript" role="log" aria-live="polite"><div class="empty"><div class="empty-icon" aria-hidden="true"><span></span><span></span><span></span></div><strong>No conversation yet</strong><p>Start a call or run a sample to see the transcript here.</p></div></div>
-      <form id="messageForm"><input id="message" placeholder="Type your reply…" aria-label="Your reply" maxlength="500" disabled><button class="primary" id="send" disabled>Send</button></form><p class="hint input-hint" id="hint">Use fictional details only. Microphone access depends on your browser.</p>
-    </section>
-    <aside class="right-column">
-      <section class="panel capture"><div class="panelhead"><div><h2>Captured data</h2><p>Live CRM preview</p></div><span id="progress" class="pill">0 / 5</span></div><div class="progress"><div id="bar"></div></div><div id="fields"></div><div class="outcome"><span class="field-label">Call outcome</span><strong id="disposition">Not started</strong><p id="summary">Call insights appear as the conversation progresses.</p></div><button id="export" disabled class="full">Download JSON</button><p class="hint">Demo only. No CRM records are sent.</p></section>
-      <section class="panel examples"><h2>Suggested replies</h2><p class="hint">Select a reply during the call.</p><div id="examples"></div></section>
+      <p id="line">Start a call and I’ll ask the questions.</p>
+      <div id="orb" aria-hidden="true"></div>
+      <strong id="voiceState" role="status">Ready to start a conversation</strong>
+      <div id="transcript" role="log" aria-label="Live transcript"></div>
+      <div id="examples" role="group" aria-label="Suggested replies"></div>
+      <div class="controls">
+        <button id="start" class="solid">Start call</button>
+        <button id="mic" class="solid" disabled>● Tap to talk</button>
+        <button id="end" disabled>End call</button>
+        <button id="script" class="quiet">Run sample call</button>
+      </div>
+      <form id="messageForm">
+        <input id="message" placeholder="Or type your reply" aria-label="Your reply" maxlength="500" disabled>
+        <button id="send" disabled>Send</button>
+      </form>
+      <p id="hint" role="status">Use fictional details only. No real calls or bookings are made.</p>
+    </main>
+
+    <aside class="slip" aria-labelledby="slipTitle">
+      <div class="sliphead">
+        <h2 id="slipTitle">Call slip</h2>
+        <span id="progress">0 / 5</span>
+        <button id="slipToggle" type="button" aria-label="Call slip details" aria-controls="slipDetails" aria-expanded="false"></button>
+      </div>
+      <div class="track" aria-hidden="true"><div id="bar"></div></div>
+      <div id="slipDetails">
+        <div id="fields"></div>
+        <p class="outcome">Outcome: <strong id="disposition">Not started</strong></p>
+        <button id="export" disabled>Download JSON</button>
+        <footer>Portfolio demo by Bhuvan M</footer>
+      </div>
     </aside>
   </div>
-  <section class="architecture"><h2>How it works</h2><div class="pipeline"><div><strong>Speech input</strong><small>Voice or text</small></div><span aria-hidden="true">→</span><div><strong>Agent engine</strong><small>Conversation logic</small></div><span aria-hidden="true">→</span><div><strong>Extraction</strong><small>Validated fields</small></div><span aria-hidden="true">→</span><div><strong>Output</strong><small>Speech and CRM data</small></div></div></section>
-  <footer>Portfolio demo · Fictional business data</footer>
-</main>
-</div>
-<script type="module" src="./app.js"></script>
-</body></html>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
