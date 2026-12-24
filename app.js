@@ -1,5 +1,5 @@
 import {agents,newSession,startSession,turn,endSession,missing} from "./engine.js";
-import {chooseVoice,selectableVoices,voiceGender,voiceId,speechRate} from "./voice.js";
+import {chooseVoice,englishVoices,selectableVoices,voiceGender,voiceId,speechRate} from "./voice.js";
 const el=id=>document.getElementById(id);
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let state=newSession(document.body.dataset.agentTheme), recognition=null, speaking=false,listening=false,busy=false,sampleRunning=false,startedAt=0,elapsed=0,epoch=0,aiEnabled=false;
@@ -7,6 +7,18 @@ const voicePreference={sales:"",reception:""};
 const synth=window.speechSynthesis;
 let finishSpeech=null;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const latestMessage=()=>state.messages[state.messages.length-1];
+async function fetchJson(url, timeout, options){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{...options,signal:controller.signal});
+  if(!response.ok)throw new Error("Request failed");
+  return await response.json();
+ }finally{
+  clearTimeout(timer);
+ }
+}
 const controls=()=>{
  el("start").disabled=state.active||sampleRunning||busy;
  el("mic").disabled=!state.active||!Recognition||busy||sampleRunning||speaking||listening;
@@ -19,10 +31,13 @@ const controls=()=>{
  el("voiceState").textContent=listening?"Listening…":speaking?"Agent speaking…":busy?"Processing reply…":state.active?"Waiting for your reply":state.messages.length?"Call complete":"Ready to start a conversation";
  el("statusDot").classList.toggle("active",state.active);
  el("preview").disabled=!synth||state.active||speaking||sampleRunning||busy;
+ el("replay").hidden=!synth||!el("voice").checked||!latestMessage();
+ el("replay").disabled=speaking||listening||busy||sampleRunning;
 };
 function stopSpeech(){
- finishSpeech?.();
- synth?.cancel();
+ if(!finishSpeech)return;
+ finishSpeech();
+ synth.cancel();
 }
 function stopSound(){
  stopSpeech();
@@ -34,13 +49,22 @@ function stopSound(){
 function highlight(node,text,values){
  const found=values.filter(Boolean).map(v=>v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).sort((x,y)=>y.length-x.length);
  if(!found.length){node.append(text);return}
- text.split(new RegExp("(?<![\\p{L}\\p{N}])("+found.join("|")+")(?![\\p{L}\\p{N}])","iu")).forEach((part,i)=>{if(i%2){const m=document.createElement("mark");m.textContent=part;node.append(m)}else node.append(part)});
+ const pattern=new RegExp("(^|[^\\p{L}\\p{N}])("+found.join("|")+")(?![\\p{L}\\p{N}])","giu");
+ let offset=0;
+ for(const match of text.matchAll(pattern)){
+  const start=match.index+match[1].length;
+  const mark=document.createElement("mark");
+  mark.textContent=match[2];
+  node.append(text.slice(offset,start),mark);
+  offset=start+match[2].length;
+ }
+ node.append(text.slice(offset));
 }
 function render(){
  const agent=agents[state.agent];
  document.body.dataset.agentTheme=state.agent;
  document.querySelector('meta[name="theme-color"]').content=state.agent==="sales"?"#ffb000":"#00798c";
- el("line").textContent=state.messages.at(-1)?.text||"Start a call and I’ll ask the questions.";
+ el("line").textContent=latestMessage()?.text||"Start a call and I’ll ask the questions.";
  el("callTitle").textContent=agent.name;
  el("scenario").textContent=agent.scenario;
  el("status").textContent=state.active?"In call":state.messages.length?"Ended":"Ready";
@@ -65,18 +89,26 @@ function refreshVoices(){
  const selected=chooseVoice(available,state.agent,select.value);
  if(!synth){el("voiceInfo").textContent="Speech playback is unavailable in this browser."}
  else if(selected){el("voiceInfo").textContent=selected.name+(voiceGender(selected)==="unknown"?" · manually selected; use the preview to verify.":" · "+target+" voice")}
- else{el("voiceInfo").textContent="No identifiable "+target+" English voice found. Select an unlisted voice manually or install one in your device settings."}
+ else{el("voiceInfo").textContent="No matching "+target+" voice found. Playback uses an English device voice if available."}
 }
 function speak(text, {preview=false}={}){
- if((!preview&&!el("voice").checked)||!synth)return Promise.resolve();
+ if(!preview&&!el("voice").checked)return Promise.resolve();
+ const hint=el(preview?"voiceInfo":"audioHint");
+ if(!synth){
+  hint.textContent="This browser doesn't support agent audio. You can follow the transcript.";
+  return Promise.resolve();
+ }
  const agent=state.agent;
- const selected=chooseVoice(synth.getVoices(),agent,voicePreference[agent]);
- if(!selected){refreshVoices();el("voiceInfo").textContent="No matching "+(agent==="reception"?"male":"female")+" voice available. Please select or install one; transcript remains available.";return Promise.resolve()}
+ const voices=synth.getVoices();
+ const preferred=chooseVoice(voices,agent,voicePreference[agent]);
+ const english=englishVoices(voices);
+ const selected=preferred||english.find(voice=>voice.default)||english[0];
+ if(!preview)hint.textContent=preferred?"":"Playing with an English device voice.";
  stopSpeech();
  return new Promise(resolve=>{
   const utterance=new SpeechSynthesisUtterance(text);
-  utterance.voice=selected;
-  utterance.lang=selected.lang||"en-IN";
+  if(selected)utterance.voice=selected;
+  utterance.lang=selected?.lang||"en-US";
   utterance.rate=speechRate(el("speed").value);
   const complete=()=>{
    if(finishSpeech!==complete)return;
@@ -86,26 +118,32 @@ function speak(text, {preview=false}={}){
    controls();
    resolve();
   };
-  const timeout=setTimeout(stopSpeech,Math.max(18000,text.length*160));
+  const playbackFailed=()=>{
+   if(finishSpeech!==complete)return;
+   hint.textContent=preview?"This voice couldn't play. Try choosing another in Voice settings.":"Audio couldn't play. Tap Replay reply to try again.";
+   complete();
+  };
+  const timeout=setTimeout(()=>{
+   playbackFailed();
+   synth.cancel();
+  },Math.max(18000,text.length*160));
   utterance.onend=complete;
-  utterance.onerror=complete;
+  utterance.onerror=playbackFailed;
   finishSpeech=complete;
   speaking=true;
   controls();
-  try{synth.speak(utterance)}catch{complete()}
+  try{synth.speak(utterance)}catch{playbackFailed()}
  });
 }
-function begin(){epoch++;stopSound();busy=false;startedAt=Date.now();elapsed=0;el("message").value="";el("timer").textContent="00:00";state=startSession(newSession(state.agent));render();return speak(state.messages.at(-1).text)}
-function clearSession(agent=state.agent){epoch++;stopSound();busy=false;sampleRunning=false;startedAt=0;elapsed=0;state=newSession(agent);refreshVoices();el("message").value="";el("timer").textContent="00:00";render()}
+function begin(){epoch++;stopSound();busy=false;startedAt=Date.now();elapsed=0;el("message").value="";el("timer").textContent="00:00";state=startSession(newSession(state.agent));render();return speak(latestMessage().text)}
+function clearSession(agent=state.agent){epoch++;stopSound();busy=false;sampleRunning=false;startedAt=0;elapsed=0;state=newSession(agent);refreshVoices();el("audioHint").textContent="";el("message").value="";el("timer").textContent="00:00";render()}
 function finish(){epoch++;stopSound();sampleRunning=false;busy=false;if(state.active)state=endSession(state);if(startedAt)elapsed=Math.floor((Date.now()-startedAt)/1000);startedAt=0;render()}
 async function submit(value,{sample=false}={}){
  value=value.trim();if(!value||busy||!state.active||(!sample&&sampleRunning))return;
  const current=epoch;busy=true;stopSound();render();let extraction=null;
  if(aiEnabled&&!sample){
   try{
-   const res=await fetch("/api/extract",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent:state.agent,expected:missing(state)?.[0],message:value}),signal:AbortSignal.timeout(9000)});
-   if(!res.ok)throw new Error("Extraction request failed");
-   const data=await res.json();
+   const data=await fetchJson("/api/extract",9000,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent:state.agent,expected:missing(state)?.[0],message:value})});
    if(current!==epoch)return;
    extraction=data.fields;
    el("hint").textContent=data.mode==="gemini"?"Gemini extracted the reply. Local validation applied.":"Local extraction used. Enter fictional details only.";
@@ -114,7 +152,7 @@ async function submit(value,{sample=false}={}){
   }
  }
  if(current!==epoch)return;
- state=turn(state,value,extraction);busy=false;el("message").value="";if(!state.active&&startedAt){elapsed=Math.floor((Date.now()-startedAt)/1000);startedAt=0}render();await speak(state.messages.at(-1).text)
+ state=turn(state,value,extraction);busy=false;el("message").value="";if(!state.active&&startedAt){elapsed=Math.floor((Date.now()-startedAt)/1000);startedAt=0}render();await speak(latestMessage().text)
 }
 el("start").onclick=()=>begin();
 el("end").onclick=finish;el("reset").onclick=()=>clearSession();
@@ -122,8 +160,15 @@ document.querySelectorAll("[data-agent]").forEach(b=>b.onclick=()=>{if(state.age
 el("messageForm").onsubmit=e=>{e.preventDefault();submit(el("message").value)};
 el("voiceChoice").onchange=()=>{voicePreference[state.agent]=el("voiceChoice").value;refreshVoices()};
 el("preview").onclick=()=>speak("Hello, I'm "+agents[state.agent].name+". How can I help you today?",{preview:true});
+el("replay").onclick=()=>speak(latestMessage().text);
 if(synth){if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",refreshVoices);else synth.onvoiceschanged=refreshVoices;}
-el("voice").onchange=()=>{if(!el("voice").checked)stopSpeech()};
+el("voice").onchange=()=>{
+ if(!el("voice").checked){
+  stopSpeech();
+  el("audioHint").textContent="";
+ }
+ controls();
+};
 el("mic").onclick=()=>{
  if(el("mic").disabled)return;
  const mic=new Recognition();
@@ -172,7 +217,6 @@ el("slipToggle").onclick=()=>{
 el("export").onclick=()=>{if(!state.messages.length)return;const data={demo:true,agent:agents[state.agent].name,disposition:state.status,fields:state.fields,transcript:state.messages};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="voicelab-"+state.agent+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
 setInterval(()=>{const t=startedAt?Math.floor((Date.now()-startedAt)/1000):elapsed;el("timer").textContent=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")},250);
 if(!Recognition)el("hint").append(" Use typed replies in this browser.");
-if(location.protocol!=="file:")fetch("/api/health",{signal:AbortSignal.timeout(3000)}).then(r=>r.ok?r.json():null).then(d=>{if(d?.mode==="gemini"){aiEnabled=true;el("engine").textContent="Gemini connected";el("hint").textContent="Use fictional data only. Replies are sent to the configured Gemini service."}}).catch(()=>{});
 for(let index=0;index<48;index++){
  const bar=document.createElement("span");
  bar.style.setProperty("--i",index);
@@ -181,3 +225,4 @@ for(let index=0;index<48;index++){
 }
 render();
 refreshVoices();
+if(location.protocol!=="file:")fetchJson("/api/health",3000).then(d=>{if(d?.mode==="gemini"){aiEnabled=true;el("engine").textContent="Gemini connected";el("hint").textContent="Use fictional data only. Replies are sent to the configured Gemini service."}}).catch(()=>{});

@@ -61,9 +61,11 @@
       <div class="controls">
         <button id="start" class="solid">Start call</button>
         <button id="mic" class="solid" disabled>● Tap to talk</button>
+        <button id="replay" hidden>Replay reply</button>
         <button id="end" disabled>End call</button>
         <button id="script" class="quiet">Run sample call</button>
       </div>
+      <p id="audioHint" role="status"></p>
       <form id="messageForm">
         <input id="message" placeholder="Or type your reply" aria-label="Your reply" maxlength="500" disabled>
         <button id="send" disabled>Send</button>

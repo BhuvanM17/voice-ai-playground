@@ -39,7 +39,8 @@ mark{background:var(--stage);color:var(--on);border-radius:4px;padding:0 4px;fon
 form{display:flex;gap:8px}
 #message{flex:1;min-width:0;padding:11px 18px;border:0;border-radius:99px;background:#fff;color:var(--ink)}
 #message:focus-visible{outline-color:var(--on)}
-#hint{font-size:13px}
+#hint,#audioHint{font-size:13px}
+#audioHint:empty{display:none}
 .slip{background:#fff;border-radius:20px;padding:22px;align-self:start;position:sticky;top:16px}
 .sliphead{position:relative;display:flex;justify-content:space-between;align-items:center}
 #slipToggle{display:none}

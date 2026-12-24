@@ -19,7 +19,7 @@ python -m http.server 8000
 
 Open http://localhost:8000 and use Chrome or another speech-recognition-capable browser. Microphone access requires localhost or HTTPS and browser permission. Unsupported browsers can use typed replies. Agent voice availability and Indian accent depend on installed browser/system voices. Speech recognition may use your browser provider's external service.
 
-Open Voice settings to choose and preview an agent voice, change the default 1.10× speaking pace, or mute playback. Automatic selection looks for a female English voice for Nandini and a male English voice for Arjun, preferring Indian English. If automatic selection finds no match, you can preview and select a voice with unlisted gender or install a suitable device voice.
+Open Voice settings to choose and preview an agent voice, change the default 1.10× speaking pace, or mute playback. Automatic selection looks for a female English voice for Nandini and a male English voice for Arjun, preferring Indian English. If there is no match, the site uses an English device voice when available. Use Replay reply to retry playback during a call.
 
 ## Optional Gemini mode
 
