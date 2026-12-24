@@ -5,6 +5,7 @@ const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let state=newSession(document.body.dataset.agentTheme), recognition=null, speaking=false,listening=false,busy=false,sampleRunning=false,startedAt=0,elapsed=0,epoch=0,aiEnabled=false;
 const voicePreference={sales:"",reception:""};
 const synth=window.speechSynthesis;
+const arjunVoiceHint="No male English voice found for Arjun. In Voice settings, preview an unlisted voice or install a male English voice on your device.";
 let finishSpeech=null;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const latestMessage=()=>state.messages[state.messages.length-1];
@@ -89,7 +90,9 @@ function refreshVoices(){
  const selected=chooseVoice(available,state.agent,select.value);
  if(!synth){el("voiceInfo").textContent="Speech playback is unavailable in this browser."}
  else if(selected){el("voiceInfo").textContent=selected.name+(voiceGender(selected)==="unknown"?" · manually selected; use the preview to verify.":" · "+target+" voice")}
- else{el("voiceInfo").textContent="No matching "+target+" voice found. Playback uses an English device voice if available."}
+ else{
+  el("voiceInfo").textContent=state.agent==="reception"?arjunVoiceHint:"No matching female voice found. Playback uses an English device voice if available.";
+ }
 }
 function speak(text, {preview=false}={}){
  if(!preview&&!el("voice").checked)return Promise.resolve();
@@ -101,6 +104,11 @@ function speak(text, {preview=false}={}){
  const agent=state.agent;
  const voices=synth.getVoices();
  const preferred=chooseVoice(voices,agent,voicePreference[agent]);
+ if(agent==="reception"&&!preferred){
+  refreshVoices();
+  hint.textContent=arjunVoiceHint;
+  return Promise.resolve();
+ }
  const english=englishVoices(voices);
  const selected=preferred||english.find(voice=>voice.default)||english[0];
  if(!preview)hint.textContent=preferred?"":"Playing with an English device voice.";
