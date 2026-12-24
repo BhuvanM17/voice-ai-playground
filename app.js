@@ -6,6 +6,9 @@ let state=newSession(document.body.dataset.agentTheme), recognition=null, speaki
 const voicePreference={sales:"",reception:""};
 const synth=window.speechSynthesis;
 const arjunVoiceHint="No male English voice found for Arjun. In Voice settings, preview an unlisted voice or install a male English voice on your device.";
+const arjunVoiceKey="bhuvan-studio-arjun-voice";
+const deviceVoice=":device-default";
+try{voicePreference.reception=localStorage.getItem(arjunVoiceKey)||""}catch{}
 let finishSpeech=null;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const latestMessage=()=>state.messages[state.messages.length-1];
@@ -31,7 +34,7 @@ const controls=()=>{
  el("orb").classList.toggle("speaking",speaking||listening);
  el("voiceState").textContent=listening?"Listening…":speaking?"Agent speaking…":busy?"Processing reply…":state.active?"Waiting for your reply":state.messages.length?"Call complete":"Ready to start a conversation";
  el("statusDot").classList.toggle("active",state.active);
- el("preview").disabled=!synth||state.active||speaking||sampleRunning||busy;
+ el("preview").disabled=!synth||speaking||listening||sampleRunning||busy;
  el("replay").hidden=!synth||!el("voice").checked||!latestMessage();
  el("replay").disabled=speaking||listening||busy||sampleRunning;
 };
@@ -85,10 +88,17 @@ function refreshVoices(){
  select.replaceChildren();
  const auto=document.createElement("option");auto.value="";auto.textContent="Auto-selected "+target;select.append(auto);
  for(const v of selectableVoices(available,state.agent)){const option=document.createElement("option");option.value=voiceId(v);option.textContent=v.name+" ("+v.lang+")"+(voiceGender(v)==="unknown"?" · gender unlisted":"");select.append(option)}
+ if(state.agent==="reception"&&synth){
+  const system=document.createElement("option");
+  system.value=deviceVoice;
+  system.textContent="Device default · preview first";
+  select.append(system);
+ }
  const saved=voicePreference[state.agent];
  select.value=Array.from(select.options).some(o=>o.value===saved)?saved:"";
  const selected=chooseVoice(available,state.agent,select.value);
  if(!synth){el("voiceInfo").textContent="Speech playback is unavailable in this browser."}
+ else if(select.value===deviceVoice){el("voiceInfo").textContent="Using your device’s default text-to-speech voice. Tap Listen to voice to hear it."}
  else if(selected){el("voiceInfo").textContent=selected.name+(voiceGender(selected)==="unknown"?" · manually selected; use the preview to verify.":" · "+target+" voice")}
  else{
   el("voiceInfo").textContent=state.agent==="reception"?arjunVoiceHint:"No matching female voice found. Playback uses an English device voice if available.";
@@ -103,20 +113,25 @@ function speak(text, {preview=false}={}){
  }
  const agent=state.agent;
  const voices=synth.getVoices();
- const preferred=chooseVoice(voices,agent,voicePreference[agent]);
- if(agent==="reception"&&!preferred){
+ const useDeviceVoice=agent==="reception"&&voicePreference[agent]===deviceVoice;
+ const preferred=useDeviceVoice?null:chooseVoice(voices,agent,voicePreference[agent]);
+ if(agent==="reception"&&!preferred&&!useDeviceVoice){
   refreshVoices();
   hint.textContent=arjunVoiceHint;
+  el("chooseVoice").hidden=false;
   return Promise.resolve();
  }
  const english=englishVoices(voices);
- const selected=preferred||english.find(voice=>voice.default)||english[0];
- if(!preview)hint.textContent=preferred?"":"Playing with an English device voice.";
+ const selected=useDeviceVoice?null:preferred||english.find(voice=>voice.default)||english[0];
+ if(!preview){
+  hint.textContent=preferred||useDeviceVoice?"":"Playing with an English device voice.";
+  el("chooseVoice").hidden=true;
+ }
  stopSpeech();
  return new Promise(resolve=>{
   const utterance=new SpeechSynthesisUtterance(text);
   if(selected)utterance.voice=selected;
-  utterance.lang=selected?.lang||"en-US";
+  if(!useDeviceVoice)utterance.lang=selected?.lang||"en-US";
   utterance.rate=speechRate(el("speed").value);
   const complete=()=>{
    if(finishSpeech!==complete)return;
@@ -144,7 +159,7 @@ function speak(text, {preview=false}={}){
  });
 }
 function begin(){epoch++;stopSound();busy=false;startedAt=Date.now();elapsed=0;el("message").value="";el("timer").textContent="00:00";state=startSession(newSession(state.agent));render();return speak(latestMessage().text)}
-function clearSession(agent=state.agent){epoch++;stopSound();busy=false;sampleRunning=false;startedAt=0;elapsed=0;state=newSession(agent);refreshVoices();el("audioHint").textContent="";el("message").value="";el("timer").textContent="00:00";render()}
+function clearSession(agent=state.agent){epoch++;stopSound();busy=false;sampleRunning=false;startedAt=0;elapsed=0;state=newSession(agent);refreshVoices();el("audioHint").textContent="";el("chooseVoice").hidden=true;el("message").value="";el("timer").textContent="00:00";render()}
 function finish(){epoch++;stopSound();sampleRunning=false;busy=false;if(state.active)state=endSession(state);if(startedAt)elapsed=Math.floor((Date.now()-startedAt)/1000);startedAt=0;render()}
 async function submit(value,{sample=false}={}){
  value=value.trim();if(!value||busy||!state.active||(!sample&&sampleRunning))return;
@@ -166,7 +181,19 @@ el("start").onclick=()=>begin();
 el("end").onclick=finish;el("reset").onclick=()=>clearSession();
 document.querySelectorAll("[data-agent]").forEach(b=>b.onclick=()=>{if(state.agent!==b.dataset.agent)clearSession(b.dataset.agent)});
 el("messageForm").onsubmit=e=>{e.preventDefault();submit(el("message").value)};
-el("voiceChoice").onchange=()=>{voicePreference[state.agent]=el("voiceChoice").value;refreshVoices()};
+el("voiceChoice").onchange=()=>{
+ const value=el("voiceChoice").value;
+ voicePreference[state.agent]=value;
+ if(state.agent==="reception"){
+  try{localStorage.setItem(arjunVoiceKey,value)}catch{}
+ }
+ refreshVoices();
+};
+el("chooseVoice").onclick=()=>{
+ refreshVoices();
+ el("voiceChoice").closest("details").open=true;
+ el("voiceChoice").focus();
+};
 el("preview").onclick=()=>speak("Hello, I'm "+agents[state.agent].name+". How can I help you today?",{preview:true});
 el("replay").onclick=()=>speak(latestMessage().text);
 if(synth){if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",refreshVoices);else synth.onvoiceschanged=refreshVoices;}
@@ -174,6 +201,7 @@ el("voice").onchange=()=>{
  if(!el("voice").checked){
   stopSpeech();
   el("audioHint").textContent="";
+  el("chooseVoice").hidden=true;
  }
  controls();
 };
